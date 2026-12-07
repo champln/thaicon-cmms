@@ -181,6 +181,29 @@ try {
   assert.equal((await rpc(otherSite,'list_contract_reviewers',{p_site:'SITE-901'})).error?.code,'42501');
   assert.ok((await rpc(anon,'list_contract_reviewers',{p_site:'SITE-901'})).error);
   const receive={p_site:'SITE-901',p_contract:contractId,p_report:reportId,p_version:submitted.data.version,p_kind:'major'};
+  const progressParams={p_site:'SITE-901',p_month:'2026-06-01'};
+  assert.equal((await rpc(otherSite,'read_contract_report_progress',progressParams)).error?.code,'42501');
+  assert.equal((await rpc(otherSite,'link_contract_report_progress',receive)).error?.code,'42501');
+  assert.equal((await rpc(sameSite,'link_contract_report_progress',receive)).error?.code,'42501');
+  assert.ok((await rpc(anon,'read_contract_report_progress',progressParams)).error);
+  await page.getByRole('row').filter({has:page.getByText(reportId,{exact:true})}).getByRole('button',{name:'เปิด',exact:true}).click();
+  const progressLink=page.getByRole('region',{name:'ผลงานช่างตามสัญญา'});
+  await progressLink.getByLabel('สัญญาสำหรับผลงานช่าง').selectOption(contractId);
+  await progressLink.getByRole('button',{name:'เชื่อมกับสัญญา',exact:true}).click();
+  await progressLink.getByText('รายงานเชื่อมกับสัญญาแล้ว',{exact:true}).waitFor();
+  const retryLink=await rpc(api,'link_contract_report_progress',receive);
+  assert.equal(retryLink.error,null);
+  await page.locator('.maint-detail-modal').getByRole('button',{name:'×',exact:true}).click();
+  const checkProgress=async(expected)=>{
+    await page.clock.setFixedTime(new Date('2026-06-12T05:00:00Z'));
+    await openGroupedSection(page,'สรุปสถานะ');
+    const manager=page.getByRole('region',{name:'ภาพรวมผู้จัดการ UAT',exact:true});
+    await manager.getByLabel('สัญญา',{exact:true}).selectOption(contractId);
+    assert.deepEqual(await manager.locator('.manager-demo-chart dd strong').allTextContents(),expected);
+    await page.clock.setFixedTime(new Date());
+    await menu(page,'Service Report');
+  };
+  await checkProgress(['14','1','0']);
   assert.equal((await rpc(sameSite,'accept_contract_customer',receive)).error?.code,'22023');
   await approveReport(reportId);
   const approved=await loadReport();
@@ -201,7 +224,8 @@ try {
   const reviewerPage=await enter(viewer,'SITE-901');
   await openReport(reviewerPage);
   const acceptance=reviewerPage.getByRole('region',{name:'ตรวจรับงานตามสัญญา',exact:true});
-  await acceptance.getByLabel('สัญญาที่ตรวจรับ').selectOption(contractId);
+  assert.equal(await acceptance.getByLabel('สัญญาที่ตรวจรับ').inputValue(),contractId);
+  assert.equal(await acceptance.getByLabel('สัญญาที่ตรวจรับ').isDisabled(),true);
   await updateReviewer(false);
   assert.equal((await rpc(sameSite,'can_review_contract_customer',{p_site:'SITE-901'})).data,false);
   // Keep the customer's previously opened form and browser session.
@@ -216,7 +240,7 @@ try {
   await reviewerPage.locator('.maint-detail-modal').getByRole('button',{name:'×',exact:true}).click();
   await updateReviewer(true);
   await openReport(reviewerPage);
-  await acceptance.getByLabel('สัญญาที่ตรวจรับ').selectOption(contractId);
+  assert.equal(await acceptance.getByLabel('สัญญาที่ตรวจรับ').inputValue(),contractId);
   reviewerPage.once('dialog',dialog=>dialog.accept());
   await acceptance.getByRole('button',{name:'ยืนยันตรวจรับงาน'}).click();
   await acceptance.getByText(/ลูกค้าตรวจรับแล้ว/).waitFor();
@@ -232,6 +256,7 @@ try {
   assert.equal(accepted[0].receipt_type,'customer');
   assert.equal(accepted[0].accepted_by,viewer.id);
   assert.equal(accepted[0].approved_by,admin.id);
+  await checkProgress(['14','1','1']);
   await updateReviewer(false);
   assert.equal((await rpc(sameSite,'accept_contract_customer',receive)).error?.code,'42501');
   assert.equal((await rpc(sameSite,'read_contract_accepted_evidence',readParams)).data?.[0]?.id,receipt.data.id);

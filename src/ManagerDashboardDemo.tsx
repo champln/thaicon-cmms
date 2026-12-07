@@ -6,6 +6,7 @@ import { readDemoContracts, readDemoEvidence } from "./contract-demo-store";
 import { eligibleDemoContracts, evidenceMatches } from "./contract-demo-evidence";
 import { buildDemoContractSummary, contractMonthlyTotals } from "./contract-demo-summary";
 import { loadOnlineContractReport, mapOnlineContractEvidence } from "./contract-online-report";
+import { readContractProgress, type ProgressLink } from "./contract-report-progress";
 import "./manager-dashboard-demo.css";
 
 const dateFormat = new Intl.DateTimeFormat("th-TH", { dateStyle: "full", timeZone: "Asia/Bangkok" });
@@ -18,7 +19,7 @@ function daysBetween(day: string, today: string) {
 }
 
 function monthlyProgress(site: string, month: string, contractId: string, reports: MaintenanceState["serviceReports"],
-  onlineData?: NonNullable<Awaited<ReturnType<typeof loadOnlineContractReport>>>) {
+  onlineData?: NonNullable<Awaited<ReturnType<typeof loadOnlineContractReport>>> & { links: ProgressLink[] | null }) {
   const contracts = (onlineData?.contracts ?? readDemoContracts(site)).filter(({ definition }) =>
     definition.starts_on.slice(0, 7) <= month && definition.ends_on.slice(0, 7) >= month);
   const contract = contracts.find(item => item.id === contractId) ?? contracts[0];
@@ -27,9 +28,12 @@ function monthlyProgress(site: string, month: string, contractId: string, report
   const evidence = onlineData ? mapOnlineContractEvidence(onlineData.evidence, reports) : readDemoEvidence(site);
   const summary = buildDemoContractSummary(contract, evidence, reports);
   const total = contractMonthlyTotals([month], summary.rows)[0];
-  if (onlineData) return { contracts, contract, target: total.target, accepted: total.actual, completed: null };
   const sourceReports = new Map(reports.filter(report => report.jobsiteId === site).map(report => [report.id, report]));
   const completed = new Set(summary.rows.filter(row => row.month === month).flatMap(row => row.reportIds));
+  if (onlineData) {
+    for (const link of onlineData.links ?? []) if (link.contractId === contract.id) completed.add(link.reportId);
+    return { contracts, contract, target: total.target, accepted: total.actual, completed: onlineData.links ? completed.size : null };
+  }
   for (const row of evidence) {
     if (row.contractId !== contract.id || !row.serviceDate.startsWith(month + "-")) continue;
     const report = sourceReports.get(row.reportId);
@@ -42,9 +46,10 @@ function monthlyProgress(site: string, month: string, contractId: string, report
 }
 
 export default function ManagerDashboardDemo({
-  siteId, siteName, orders, maintenance, onCreate, onOpenOrder, onOrders, onRepairs, onReports, onPlans, online = false,
+  siteId, siteName, orders, maintenance, onCreate, onOpenOrder, onOrders, onRepairs, onReports, onPlans, online = false, uat = false,
 }: {
   online?: boolean;
+  uat?: boolean;
   siteId: string;
   siteName: string;
   orders: WorkOrder[];
@@ -57,8 +62,16 @@ export default function ManagerDashboardDemo({
   onPlans: () => void;
 }) {
   const [contractId, setContractId] = useState("");
-  const [remote, setRemote] = useState<Awaited<ReturnType<typeof loadOnlineContractReport>>>();
+  const [loaded, setLoaded] = useState<{
+    month: string;
+    data: (NonNullable<Awaited<ReturnType<typeof loadOnlineContractReport>>> & { links: ProgressLink[] | null }) | null;
+  }>();
   const [readFailed, setReadFailed] = useState(false);
+  const date = new Date();
+  const now = date.toISOString();
+  const today = bangkokDate(now)!;
+  const month = today.slice(0, 7);
+  const remote = loaded?.month === month ? loaded.data : undefined;
   useEffect(() => {
     if (!online) return;
     let cancelled = false;
@@ -66,19 +79,17 @@ export default function ManagerDashboardDemo({
     async function read() {
       try {
         const result = await loadOnlineContractReport(siteId);
-        if (!cancelled) { setRemote(result); setReadFailed(false); }
+        const links = result ? await readContractProgress(siteId, month) : null;
+        if (!cancelled) { setLoaded({ month, data: result ? { ...result, links } : null }); setReadFailed(false); }
       } catch {
-        if (!cancelled) { setRemote(undefined); setReadFailed(true); }
+        if (!cancelled) { setLoaded(undefined); setReadFailed(true); }
       } finally {
         if (!cancelled) timer = window.setTimeout(read, 30_000);
       }
     }
     void read();
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [online, siteId]);
-  const date = new Date();
-  const now = date.toISOString();
-  const today = bangkokDate(now)!;
+  }, [online, siteId, month]);
   const orderTimings = orders.map(order => ({ order, timing: orderTiming(order, now) }));
   const todayOrders = orderTimings.filter(({ timing }) => timing.dueToday)
     .sort((a, b) => Number(Boolean(a.order.assigneeId)) - Number(Boolean(b.order.assigneeId)) ||
@@ -91,7 +102,7 @@ export default function ManagerDashboardDemo({
     .sort((a, b) => a.requestedDate.localeCompare(b.requestedDate));
   let monthly: ReturnType<typeof monthlyProgress> | undefined;
   try {
-    if (!online || remote) monthly = monthlyProgress(siteId, today.slice(0, 7), contractId, maintenance.serviceReports, remote ?? undefined);
+    if (!online || remote) monthly = monthlyProgress(siteId, month, contractId, maintenance.serviceReports, remote ?? undefined);
   } catch {
     // Leave the work lists available if saved Demo contract data cannot be read.
   }
@@ -102,13 +113,13 @@ export default function ManagerDashboardDemo({
   ] : [];
   const scale = Math.max(1, ...series.map(item => item.value ?? 0));
 
-  return <section className="manager-demo" aria-label={online ? "ภาพรวมผู้จัดการ UAT" : "ภาพรวมผู้จัดการ Demo"}>
+  return <section className="manager-demo" aria-label={uat ? "ภาพรวมผู้จัดการ UAT" : online ? "ภาพรวมผู้จัดการ" : "ภาพรวมผู้จัดการ Demo"}>
     <header className="manager-demo-header">
       <div>
         <h2>{siteName}</h2>
         <p>{dateFormat.format(date)}</p>
       </div>
-      <span>{online ? "ข้อมูลทดสอบจาก Supabase UAT" : "ข้อมูลที่บันทึกใน Demo"}</span>
+      {(!online || uat) && <span>{uat ? "ข้อมูลทดสอบจาก Supabase UAT" : "ข้อมูลที่บันทึกใน Demo"}</span>}
     </header>
 
     <section className="manager-demo-panel" aria-label="งานวันนี้">
@@ -158,7 +169,7 @@ export default function ManagerDashboardDemo({
           <span>เหลือตามแผน <strong>{Math.max(0, monthly.target - monthly.completed)} ครั้ง</strong></span>}
         {monthly.completed !== null && <span>ทำเสร็จรอตรวจรับ <strong>{monthly.completed - monthly.accepted} ครั้ง</strong></span>}
       </div>
-      <small>{online ? "ยอดตรวจรับอิงวันปฏิบัติงาน ยอดช่างทำเสร็จยังรอข้อมูลเชื่อมรายงานกับสัญญาก่อนตรวจรับ"
+      <small>{monthly.completed === null ? "ยังเปิดอ่านยอดช่างทำเสร็จไม่ได้"
         : "นับตามวันปฏิบัติงานของ Service Report ที่เชื่อมกับสัญญา ยอดช่างทำเสร็จรวมรายงานที่ส่งแล้วและอนุมัติแล้ว"}</small>
       </>}
       <button type="button" onClick={onReports}>เปิดเมนูรายงาน</button>

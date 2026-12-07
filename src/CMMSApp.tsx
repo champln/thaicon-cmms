@@ -657,6 +657,7 @@ function DashboardPage({
   jobsiteId,
   managerDemoSite,
   managerUat,
+  managerOnline,
   canOperate,
   onSelectOrder,
   onNavigate,
@@ -671,6 +672,7 @@ function DashboardPage({
   jobsiteId: string;
   managerDemoSite?: string;
   managerUat?: boolean;
+  managerOnline?: boolean;
   canOperate: boolean;
   onSelectOrder: (order: WorkOrder) => void;
   onNavigate: (page: Page) => void;
@@ -686,7 +688,7 @@ function DashboardPage({
 
   return (
     <div className="cmms-dashboard-page">
-      {managerDemoSite && <ManagerDashboardDemo key={jobsiteId} siteId={jobsiteId} siteName={managerDemoSite} online={managerUat}
+      {managerDemoSite && <ManagerDashboardDemo key={jobsiteId} siteId={jobsiteId} siteName={managerDemoSite} online={managerOnline} uat={managerUat}
         orders={orders} maintenance={maintenanceState} onOpenOrder={onSelectOrder} onPlans={() => onNavigate("pm")}
         onCreate={onCreate} onReports={() => onNavigate("reports")}
         onOrders={() => onNavigate("work-orders")} onRepairs={() => onNavigate("repair-requests")} />}
@@ -2238,11 +2240,9 @@ export default function CMMSApp({
               pmCompliance={onlineMode ? null : activeJobsite.pmCompliance}
               maintenanceState={maintenanceState}
               jobsiteId={activeJobsite.id}
-              managerUat={onlineMode}
-              managerDemoSite={currentUser.role === "admin" && (!onlineMode || (
-                import.meta.env.DEV &&
-                import.meta.env.VITE_SUPABASE_URL === "https://ddpoeszoedbtibgtqxmu.supabase.co"
-              )) ? activeJobsite.name : undefined}
+              managerOnline={onlineMode}
+              managerUat={onlineMode && import.meta.env.VITE_SUPABASE_URL === "https://ddpoeszoedbtibgtqxmu.supabase.co"}
+              managerDemoSite={currentUser.role === "admin" ? activeJobsite.name : undefined}
               canOperate={canOperate}
               onCreate={() => setCreateOpen(true)}
               onNavigate={navigate}
