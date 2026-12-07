@@ -12,6 +12,61 @@
 .contract-asset-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid #e5ebf1; overflow-wrap: anywhere; }
 .contract-report { min-width: 0; margin-bottom: 16px; }
 .contract-report-note { padding-inline: 16px; }
+.contract-monthly-chart {
+  margin: 16px;
+  padding: 14px 16px;
+  border: 1px solid #dde6ee;
+  border-radius: 12px;
+  background: #f5f8fb;
+  color: #172e47;
+}
+.contract-monthly-chart h4 { margin: 0 0 6px; font-size: 1.125rem; }
+.contract-monthly-chart-list { margin: 0; padding: 0; list-style: none; }
+.contract-monthly-chart-list li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 36rem);
+  gap: 4px 16px;
+  align-items: center;
+  padding-block: 8px;
+}
+.contract-monthly-chart-list li + li { border-top: 1px solid #dde6ee; }
+.contract-monthly-chart dl, .contract-monthly-chart dd { margin: 0; }
+.contract-monthly-chart dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.contract-monthly-chart dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  align-items: center;
+  gap: 8px;
+}
+.contract-chart-track {
+  height: 8px;
+  border-radius: 8px;
+  background: #e0e9f0;
+}
+.contract-chart-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.contract-chart-bar.target { background: #59728a; }
+.contract-chart-bar.actual { background: #0875ad; }
+.contract-chart-value {
+  grid-column: 2;
+  text-align: end;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .contract-monthly-chart { padding-inline: 12px; }
+  .contract-monthly-chart-list li { grid-template-columns: minmax(0, 1fr); }
+  .contract-monthly-chart dl > div { grid-template-columns: 6rem minmax(0, 1fr); }
+  .contract-monthly-chart dd { grid-template-columns: minmax(0, 1fr) max-content; }
+}
 .contract-report .maint-table-wrap { margin-block: 12px; }
 .contract-report caption { text-align: start; font-weight: 700; padding: 12px 16px; }
 .contract-report tbody th { font-weight: 600; white-space: nowrap; }

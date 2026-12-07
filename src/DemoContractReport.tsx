@@ -12,6 +12,33 @@ const displayMonth = (month: string) => monthLabel.format(new Date(month+'-01T00
 const number = (value: number | null) => value === null ? '—' : value.toLocaleString('th-TH');
 const assetLabel = (type: string) => type === 'SPT' ? 'Split Type' : type;
 
+function ContractMonthlyChart({ months }: { months: ReturnType<typeof contractMonthlyTotals> }) {
+  const max = months.reduce((highest, row) => Math.max(highest, row.target ?? 0, row.actual), 1);
+
+  return <section className="contract-monthly-chart" aria-label="เป้าหมายเทียบยอดตรวจรับรายเดือน">
+    <h4>เป้าหมายเทียบยอดตรวจรับรายเดือน (ครั้ง)</h4>
+    <ul className="contract-monthly-chart-list">
+      {months.map(row => <li key={row.month}>
+        <strong>{displayMonth(row.month)}</strong>
+        <dl>
+          {[
+            { label: 'เป้าหมาย', value: row.target, series: 'target' },
+            { label: 'ตรวจรับแล้ว', value: row.actual, series: 'actual' },
+          ].map(({ label, value, series }) => <div key={series}>
+            <dt>{label}</dt>
+            <dd>
+              {value !== null && <span className="contract-chart-track" aria-hidden="true">
+                <span className={`contract-chart-bar ${series}`} style={{ width: `${value / max * 100}%` }} />
+              </span>}
+              <span className="contract-chart-value">{value === null ? 'ยังไม่กำหนด' : number(value)}</span>
+            </dd>
+          </div>)}
+        </dl>
+      </li>)}
+    </ul>
+  </section>;
+}
+
 export default function DemoContractReport({site,siteName,canIssue,reports,repairs,onOpenReport,online=false}: {
   site: string; siteName: string; canIssue: boolean; reports: ServiceReport[]; repairs: RepairRequest[];
   onOpenReport: (id: string) => void;
@@ -90,8 +117,9 @@ export default function DemoContractReport({site,siteName,canIssue,reports,repai
       </>}
     </div>}
     {result.data && <>
-      <p className="contract-report-note">ยอดสะสมเริ่มจากเดือนแรกของสัญญาตามตัวกรองอาคารและประเภท เครื่องหมาย — หมายถึงยังไม่ตั้งเป้าหมายหรือคำนวณเปอร์เซ็นต์ไม่ได้</p>
       {result.data.excluded > 0 && <p className="maint-form-error" role="status">เว้น {number(result.data.excluded)} รายการตรวจรับ เพราะต้นทางเปลี่ยน หาไม่พบ หรืออยู่นอกช่วงสัญญาปัจจุบัน</p>}
+      <ContractMonthlyChart months={visibleMonths} />
+      <p className="contract-report-note">ยอดสะสมเริ่มจากเดือนแรกของสัญญาตามตัวกรองอาคารและประเภท เครื่องหมาย — หมายถึงยังไม่ตั้งเป้าหมายหรือคำนวณเปอร์เซ็นต์ไม่ได้</p>
       <div className="maint-table-wrap" tabIndex={0} role="region" aria-label="สรุปรายเดือนและยอดสะสม">
         <table className="maint-table"><caption>สรุปรายเดือนและยอดสะสม (ครั้ง)</caption>
           <thead><tr><th scope="col">เดือน</th><th scope="col">เป้าหมาย</th><th scope="col">ตรวจรับแล้ว</th><th scope="col">เทียบเป้า</th><th scope="col">เป้าสะสม</th><th scope="col">ตรวจรับสะสม</th></tr></thead>

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "./use-dialog-focus";
 import WorkCalendar from "./WorkCalendar";
+import ManagerDashboardDemo from "./ManagerDashboardDemo";
 import { supabase } from "./supabase";
 import { watchWorkOrderUpdates, type OrderUpdateConnection } from "./work-order-updates";
 import { useSiteLiveUpdates } from "./use-site-live-updates";
@@ -654,6 +655,8 @@ function DashboardPage({
   pmCompliance,
   maintenanceState,
   jobsiteId,
+  managerDemoSite,
+  managerUat,
   canOperate,
   onSelectOrder,
   onNavigate,
@@ -666,6 +669,8 @@ function DashboardPage({
   pmCompliance: number | null;
   maintenanceState: MaintenanceState;
   jobsiteId: string;
+  managerDemoSite?: string;
+  managerUat?: boolean;
   canOperate: boolean;
   onSelectOrder: (order: WorkOrder) => void;
   onNavigate: (page: Page) => void;
@@ -681,6 +686,11 @@ function DashboardPage({
 
   return (
     <div className="cmms-dashboard-page">
+      {managerDemoSite && <ManagerDashboardDemo key={jobsiteId} siteId={jobsiteId} siteName={managerDemoSite} online={managerUat}
+        orders={orders} maintenance={maintenanceState} onOpenOrder={onSelectOrder} onPlans={() => onNavigate("pm")}
+        onCreate={onCreate} onReports={() => onNavigate("reports")}
+        onOrders={() => onNavigate("work-orders")} onRepairs={() => onNavigate("repair-requests")} />}
+      {!managerDemoSite && <>
       <section className="cmms-action-banner">
         <div>
           <span className="cmms-live-label">
@@ -732,6 +742,7 @@ function DashboardPage({
           tone="amber"
         />
       </section>
+      </>}
 
       <details className="cmms-calendar-disclosure" onToggle={(event) => {
         if (event.currentTarget.open) setCalendarVisited(true);
@@ -2227,6 +2238,11 @@ export default function CMMSApp({
               pmCompliance={onlineMode ? null : activeJobsite.pmCompliance}
               maintenanceState={maintenanceState}
               jobsiteId={activeJobsite.id}
+              managerUat={onlineMode}
+              managerDemoSite={currentUser.role === "admin" && (!onlineMode || (
+                import.meta.env.DEV &&
+                import.meta.env.VITE_SUPABASE_URL === "https://ddpoeszoedbtibgtqxmu.supabase.co"
+              )) ? activeJobsite.name : undefined}
               canOperate={canOperate}
               onCreate={() => setCreateOpen(true)}
               onNavigate={navigate}
