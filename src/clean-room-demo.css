@@ -1,0 +1,43 @@
+.clean-room-demo {
+  background: var(--surface, #fff);
+  color: var(--text, #10213a);
+  border: 1px solid var(--border, #d7e1ec);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 24px);
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.clean-room-demo h2, .clean-room-demo h3 { margin: 0 0 8px; }
+.clean-room-demo p { margin: 0 0 12px; }
+.clean-room-demo-notice { background: #eef4fd; color: #244566; padding: 8px 12px; border-radius: 8px; }
+.clean-room-demo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.clean-room-demo button, .clean-room-demo input, .clean-room-demo select, .clean-room-demo textarea {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #8295ad;
+  color: #10213a;
+  background: #fff;
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+.clean-room-demo button { cursor: pointer; text-align: start; }
+.clean-room-demo button.primary { background: #174d82; color: #fff; border-color: #174d82; }
+.clean-room-demo button:disabled { cursor: wait; opacity: .65; }
+.clean-room-demo :focus-visible { outline: 3px solid #1265b0; outline-offset: 2px; }
+.clean-room-demo fieldset { min-inline-size: 0; margin: 0; }
+.clean-room-demo-fields { display: grid; gap: 12px; padding: 0; border: 0; }
+.clean-room-reading { display: grid; gap: 8px; border: 1px solid #d7e1ec; border-radius: 10px; padding: 12px; }
+.clean-room-demo legend, .clean-room-demo dt { font-weight: 650; }
+.clean-room-demo label { min-width: 0; display: grid; gap: 4px; }
+.clean-room-demo input, .clean-room-demo select, .clean-room-demo textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.clean-room-demo input[type=file]::file-selector-button { min-height: 44px; font: inherit; margin-right: 8px; }
+.clean-room-demo [role=alert] { color: #9c2020; }
+.clean-room-demo-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.clean-room-demo figure { display: grid; gap: 8px; margin: 8px 0; }
+.clean-room-demo figure img { width: min(128px, 100%); aspect-ratio: 1; object-fit: contain; background: #eef4fd; border-radius: 8px; }
+.clean-room-demo dd { margin: 0 0 10px; }
+.clean-room-demo ul { padding-inline-start: 24px; }
+.clean-room-demo li { margin-block: 8px; }
