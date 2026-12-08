@@ -62,6 +62,6 @@ export function validateInspection(value: Inspection, scope: DemoScope, complete
   });
 }
 
-export function canWriteRevision(existing: Inspection | undefined, revision: number) {
+export function canWriteRevision(existing: Pick<Inspection, "status" | "revision"> | undefined, revision: number) {
   return existing ? existing.status === "draft" && existing.revision === revision : revision === 0;
 }

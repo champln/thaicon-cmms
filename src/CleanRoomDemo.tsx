@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { demoScope, measurements, newInspection, results, validateInspection, type DemoScope, type Inspection, type InspectionPhoto, type Reading } from "./clean-room-demo";
-import { createInspectionStore } from "./clean-room-demo-store";
+import { createInspectionStore, InspectionConflict, type InspectionSummary } from "./clean-room-demo-store";
 import { preparePhotos } from "./clean-room-demo-photo";
 import "./clean-room-demo.css";
 
@@ -27,12 +27,13 @@ export default function LocalCleanRoomDemo({ technicianId, technician }: { techn
 
 function CleanRoomDemo({ scope, technician }: { scope: DemoScope; technician: string }) {
   const store = useMemo(() => createInspectionStore(scope), [scope]);
-  const [records, setRecords] = useState<Inspection[]>([]);
+  const [records, setRecords] = useState<InspectionSummary[]>([]);
   const [record, setRecord] = useState<Inspection>();
   const [review, setReview] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState(false);
+  const [conflicted, setConflicted] = useState(false);
   const [busy, setBusy] = useState(true);
   const pending = useRef(false);
   const mounted = useRef(false);
@@ -55,7 +56,10 @@ function CleanRoomDemo({ scope, technician }: { scope: DemoScope; technician: st
     report("");
     try { await action(); }
     catch (error) {
-      if (mounted.current) report(error instanceof DOMException ? "บันทึกหรือเปิดข้อมูลไม่ได้ ข้อมูลที่กรอกยังอยู่" : error instanceof Error ? error.message : "ดำเนินการไม่สำเร็จ", true);
+      if (mounted.current) {
+        if (error instanceof InspectionConflict) setConflicted(true);
+        report(error instanceof DOMException ? "บันทึกหรือเปิดข้อมูลไม่ได้ ข้อมูลที่กรอกยังอยู่" : error instanceof Error ? error.message : "ดำเนินการไม่สำเร็จ", true);
+      }
     } finally {
       pending.current = false;
       if (mounted.current) setBusy(false);
@@ -65,7 +69,22 @@ function CleanRoomDemo({ scope, technician }: { scope: DemoScope; technician: st
     setRecord(next);
     setReview(false);
     setErrors([]);
+    setConflicted(false);
     report("");
+  }
+  function updateHistory({ id, status, measuredAt }: InspectionSummary) {
+    setRecords(rows => [{ id, status, measuredAt }, ...rows.filter(row => row.id !== id)]
+      .sort((a, b) => b.measuredAt.localeCompare(a.measuredAt)));
+  }
+  function openStored(id: string, prompt: string) {
+    if (record?.status === "draft" && !window.confirm(prompt)) return;
+    void perform(async () => {
+      const latest = await store.getInspection(id);
+      if (!mounted.current) return;
+      open(latest);
+      updateHistory(latest);
+      report("เปิดใบตรวจล่าสุดแล้ว");
+    });
   }
   function change(index: number, update: Partial<Reading>) {
     setRecord(current => current && { ...current, readings: current.readings.map((row, i) => i === index ? { ...row, ...update } : row) });
@@ -90,7 +109,8 @@ function CleanRoomDemo({ scope, technician }: { scope: DemoScope; technician: st
       if (!mounted.current) return;
       setRecord(next);
       setReview(false);
-      setRecords(rows => [next, ...rows.filter(row => row.id !== next.id)].sort((a, b) => b.measuredAt.localeCompare(a.measuredAt)));
+      setConflicted(false);
+      updateHistory(next);
       report(confirm ? "ยืนยันผลตรวจแล้ว" : "บันทึกร่างแล้ว");
     });
   }
@@ -109,11 +129,17 @@ function CleanRoomDemo({ scope, technician }: { scope: DemoScope; technician: st
       {!!records.length && <button type="button" disabled={busy} onClick={() => {
         if (window.confirm("ล้างร่าง ผลตรวจ และรูปทดลองของบัญชีนี้ในห้อง OR 2 หรือไม่")) void perform(async () => {
           await store.clearInspections();
-          if (mounted.current) { setRecords([]); setRecord(undefined); setReview(false); report("ล้างข้อมูลทดลองแล้ว"); }
+          if (mounted.current) {
+            setRecords([]); setRecord(undefined); setReview(false); setConflicted(false);
+            report("ล้างข้อมูลทดลองแล้ว");
+          }
         });
       }}>ล้างข้อมูลทดลอง</button>}
     </div>
     {message && <p role={failure ? "alert" : "status"}>{message}</p>}
+    {conflicted && record && <button type="button" disabled={busy} onClick={() => openStored(
+      record.id, "เปิดใบตรวจล่าสุดจากอีกแท็บหรือไม่ ค่าที่กรอกและยังไม่ได้บันทึกในแท็บนี้จะถูกแทนที่",
+    )}>เปิดใบตรวจล่าสุด</button>}
     {record && <>
       <p>{technician} · {dateLabel(record.measuredAt)} น. · ครบ {completed}/{measurements.length} ข้อ</p>
       {(readOnly || review) ? <>
@@ -158,10 +184,9 @@ function CleanRoomDemo({ scope, technician }: { scope: DemoScope; technician: st
       </div>}
     </>}
     {!!records.length && <div><h3>ประวัติการตรวจ</h3><ul>{records.map(row => <li key={row.id}>
-      <button type="button" disabled={busy} onClick={() => {
-        if (record?.status === "draft" && !window.confirm("เปิดรายการที่บันทึกไว้ใช่ไหม ข้อมูลที่ยังไม่ได้บันทึกจะหาย")) return;
-        open(row);
-      }}>{row.status === "draft" ? "เปิดร่าง" : "ดูผลตรวจ"} · {dateLabel(row.measuredAt)} น.</button>
+      <button type="button" disabled={busy} onClick={() => openStored(
+        row.id, "เปิดรายการที่บันทึกไว้ใช่ไหม ข้อมูลที่ยังไม่ได้บันทึกจะหาย",
+      )}>{row.status === "draft" ? "เปิดร่าง" : "ดูผลตรวจ"} · {dateLabel(row.measuredAt)} น.</button>
     </li>)}</ul></div>}
   </section>;
 }
