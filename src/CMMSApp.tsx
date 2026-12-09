@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "./use-dialog-focus";
 import WorkCalendar from "./WorkCalendar";
 import ManagerDashboardDemo from "./ManagerDashboardDemo";
+const LocalCleanRoomDemo = import.meta.env.DEV ? lazy(() => import("./CleanRoomDemo")) : null;
 import { supabase } from "./supabase";
 import { watchWorkOrderUpdates, type OrderUpdateConnection } from "./work-order-updates";
 import { useSiteLiveUpdates } from "./use-site-live-updates";
@@ -1841,9 +1842,14 @@ export default function CMMSApp({
     onLogout();
   };
 
+  const cleanRoomAvailable = import.meta.env.DEV && !onlineMode && currentUser.role === "engineer"
+    && activeJobsite.id === "SITE-001" && allowedJobsites.some(site => site.id === activeJobsite.id)
+    && masterData.assets.some(asset => asset.active && asset.id === "CR-DP-02" && asset.jobsiteId === activeJobsite.id);
+  const allowedPages: Page[] = cleanRoomAvailable ? [...pagesByRole.engineer, "pm"] : pagesByRole[currentUser.role];
+
   const navigate = (page: Page, sourceId?: string) => {
     if (reportPending.current || contractPending.current) { setToast("กรุณาตรวจผลบันทึกก่อนเปลี่ยนหน้า"); return; }
-    if (!pagesByRole[currentUser.role].includes(page)) {
+    if (!allowedPages.includes(page)) {
       setToast("บัญชีนี้ไม่มีสิทธิ์เปิดเมนูดังกล่าว");
       return;
     }
@@ -2069,7 +2075,6 @@ export default function CMMSApp({
     setToast("รับทราบ Alarm ใน Demo แล้ว");
   }
 
-  const allowedPages = pagesByRole[currentUser.role];
   const activeGroup = allowedPages.includes(activePage)
     ? pageGroups.find((group) => group.sections.some((section) => section.id === activePage))
     : undefined;
@@ -2256,6 +2261,11 @@ export default function CMMSApp({
               <WorkOrdersPage key={`${currentUser.id}:${currentUser.role}:${activeJobsite.id}`} reportActor={{ userId: currentUser.id, role: currentUser.role }} materialVerified={!onlineMode || (commandsReady === true && !liveAccessDenied && !alarmLive.blocked)} reportSite={activeJobsite} reportScope={`${currentUser.id}:${currentUser.role}:${activeJobsite.id}`} reportMode={onlineMode ? "online" : "demo"} orders={scopedWorkOrders} canOperate={currentUser.role === "admin"} onSelect={openOrder} onCreate={() => setCreateOpen(true)} />
             </>
           )}
+          {import.meta.env.DEV && LocalCleanRoomDemo && cleanRoomAvailable && activePage === "pm" && (
+              <Suspense fallback={<p>กำลังเปิดแบบตรวจ Clean Room</p>}>
+                <LocalCleanRoomDemo key={currentUser.id} technician={currentUser.displayName} technicianId={currentUser.id} />
+              </Suspense>
+            )}
           {activePage === "pm" && onlineMode && currentUser.role === "admin" && (
             <ContractReviewerManager key={`reviewers:${reportScope}`} site={activeJobsite.id} siteName={activeJobsite.name} />
           )}
