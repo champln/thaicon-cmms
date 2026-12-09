@@ -64,7 +64,6 @@
 .cmms-shell :is(.cmms-modal, .cmms-drawer, .maint-modal, .admin-modal) { overflow-wrap: anywhere; }
 .cmms-shell :is(.cmms-cell-sub, .cmms-order-title small, .admin-table-wrap td > small) { color: #52657a; }
 .site-select-user small, .site-option-top small { color: #52657a; }
-.access-footer { color: #596b7d; }
 .cmms-dashboard-page .cmms-alert-item p { font-size: var(--ui-text-body); }
 @media (max-width: 680px) {
   .access-demo-grid { grid-template-columns: 1fr; }

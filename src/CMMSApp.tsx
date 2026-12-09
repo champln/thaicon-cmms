@@ -14,7 +14,6 @@ import type { Dispatch, FormEvent, ReactNode, SetStateAction } from "react";
 import IoTMonitor from "./IoTMonitor";
 import AdminWorkspace from "./AdminWorkspace";
 const UserGuide = lazy(() => import("./UserGuide"));
-const UatWorkspace = lazy(() => import("./UatWorkspace"));
 import AssetHistory from "./AssetHistory";
 import AssetQr from "./AssetQr";
 import TechnicianTasks from "./TechnicianTasks";
@@ -66,7 +65,6 @@ import { legacyMaintenanceSlice, mergeLegacyMaintenanceBaseline, mergeConfirmedR
 import type { ManagedUser } from "./master-data";
 
 type Page =
-  | "uat"
   | "guide"
   | "dashboard"
   | "work-orders"
@@ -314,13 +312,12 @@ const navItems: { id: Page; label: string; icon: IconName }[] = [
   { id: "iot", label: "IoT Monitor", icon: "iot" },
   { id: "admin", label: "จัดการระบบ", icon: "user" },
   { id: "guide", label: "คู่มือการใช้งาน", icon: "clipboard" },
-  { id: "uat", label: "ทดสอบระบบ UAT", icon: "clipboard" },
 ];
 
 const pagesByRole: Record<UserRole, Page[]> = {
   admin: navItems.map((item) => item.id),
-  engineer: ["work-orders", "service-reports", "repair-requests", "guide", "uat"],
-  user: ["dashboard", "work-orders", "pm", "service-reports", "repair-requests", "assets", "reports", "guide", "uat"],
+  engineer: ["work-orders", "service-reports", "repair-requests", "guide"],
+  user: ["dashboard", "work-orders", "pm", "service-reports", "repair-requests", "assets", "reports", "guide"],
 };
 
 const pageGroups: { root: Page; label: string; sections: { id: Page; label: string }[] }[] = [
@@ -342,8 +339,7 @@ const pageGroups: { root: Page; label: string; sections: { id: Page; label: stri
 ];
 
 const pageTitles: Record<Page, { title: string; subtitle: string }> = {
-  uat: { title: "ทดสอบระบบ UAT", subtitle: "ทดสอบตามเคส บันทึกผล และส่งออก" },
-  guide: { title: "คู่มือการใช้งาน", subtitle: "วิธีใช้งานและขั้นตอนแต่ละเมนู" },
+  guide: { title: "คู่มือการใช้งาน", subtitle: "เริ่มใช้งานตามบทบาท หรือค้นหาวิธีทำงาน" },
   dashboard: {
     title: "ภาพรวมการบำรุงรักษา",
     subtitle: "ไซต์ที่เลือก",
@@ -2212,8 +2208,8 @@ export default function CMMSApp({
         </div>
 
         <div className="cmms-demo-note">
-          <span>{onlineMode ? "ระบบออนไลน์" : "ระบบทดสอบ"}</span>
-          {onlineMode ? (maintenanceRemoteLoading || operationsRemoteLoading ? "กำลังโหลดข้อมูล" : "Supabase") : "ข้อมูลจำลอง"}
+          <span>{onlineMode ? "ระบบออนไลน์" : "ข้อมูลจำลอง"}</span>
+          {onlineMode && (maintenanceRemoteLoading || operationsRemoteLoading ? "กำลังโหลดข้อมูล" : "Supabase")}
         </div>
 
         <div className="cmms-content">
@@ -2349,8 +2345,7 @@ export default function CMMSApp({
               onCreateOrder={openOrderFromAlert}
             />
             )}</>}
-          {activePage === "guide" && <Suspense fallback={<p role="status">กำลังเปิดคู่มือ…</p>}><UserGuide role={currentUser.role} onlineMode={onlineMode} onNavigate={navigate} /></Suspense>}
-          {activePage === "uat" && <Suspense fallback={<p role="status">กำลังเปิดชุดทดสอบ…</p>}><UatWorkspace key={`${currentUser.id}:${currentUser.role}:${activeJobsite.id}:${onlineMode}`} scope={{ userId: currentUser.id, role: currentUser.role, siteId: activeJobsite.id, mode: onlineMode ? "supabase" : "demo" }} /></Suspense>}
+          {activePage === "guide" && <Suspense fallback={<p role="status">กำลังเปิดคู่มือ…</p>}><UserGuide key={reportScope} role={currentUser.role} sessionKey={reportScope} onNavigate={navigate} /></Suspense>}
           {activePage === "reports" && (!onlineMode || (!maintenanceRemoteLoading && !maintenanceLive.blocked && reportCommandsReady !== null && remoteMaintenanceBaseline.current)) && (
             <DemoContractReport key={`contract-report:${reportScope}`} site={activeJobsite.id} siteName={activeJobsite.name}
               canIssue={currentUser.role === "admin"} online={onlineMode} reports={maintenanceState.serviceReports}
