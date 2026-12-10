@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { filterGuideTopics, guideTopics } from "./user-guide";
+import { filterGuideTopics, guideTopics, walkthroughFor } from "./user-guide";
 
 describe("role-specific user guide", () => {
+  it("starts every role at site selection and only includes permitted topics", () => {
+    for (const role of ["admin", "engineer", "user"] as const) {
+      const tour = walkthroughFor(role);
+      expect(tour[0]?.id).toBe("start");
+      expect(tour.length).toBeGreaterThanOrEqual(4);
+      expect(tour.every(topic => topic.roles.includes(role))).toBe(true);
+    }
+    expect(walkthroughFor("admin").map(topic => topic.id)).toContain("approval");
+    expect(walkthroughFor("engineer").map(topic => topic.id)).toContain("assigned-orders");
+    expect(walkthroughFor("user").map(topic => topic.id)).not.toContain("approval");
+  });
   it("documents material ledger for all roles without implying stock/cost tracking", () => {
     for (const role of ["admin", "engineer", "user"] as const) {
       const topic = filterGuideTopics(role, "รายงานวัสดุรวม").find(topic => topic.id === "material-ledger");

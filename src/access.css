@@ -138,7 +138,6 @@
 .access-demo-grid small { display: block; min-width: 0; margin: 0; }
 .access-demo-grid strong { overflow: hidden; font-size: var(--ui-text-small); text-overflow: ellipsis; white-space: nowrap; }
 .access-demo-grid small { margin-top: 1px; color: #8190a1; font-size: var(--ui-text-small); }
-.access-footer { margin: auto auto 0; color: #9ba7b4; font-size: var(--ui-text-small); letter-spacing: 1px; }
 
 .site-select-shell { background: linear-gradient(180deg, #f4f8fc, #eef4f9); }
 .site-select-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px clamp(24px, 5vw, 80px); border-bottom: 1px solid #dce5ee; background: rgba(255, 255, 255, 0.9); }

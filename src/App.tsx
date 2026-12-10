@@ -54,12 +54,10 @@ function LoginPage({
   demoAccounts,
   initialError,
   onLogin,
-  useSupabase,
 }: {
   demoAccounts: DemoUser[];
   initialError: string;
   onLogin: (identifier: string, password: string) => Promise<void>;
-  useSupabase: boolean;
 }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -142,7 +140,7 @@ function LoginPage({
           </form>
 
           <div className="access-demo-accounts">
-            <div><span>บัญชีทดสอบ • ข้อมูลจำลอง</span><small>รหัสผ่านทุกบัญชี: demo123</small></div>
+            <div><span>บัญชี Demo • ข้อมูลจำลอง</span><small>รหัสผ่านทุกบัญชี: demo123</small></div>
             <div className="access-demo-grid">
               {demoAccounts.map((user) => (
                 <button type="button" key={user.id} onClick={() => useDemoAccount(user)}>
@@ -153,9 +151,6 @@ function LoginPage({
             </div>
           </div>
         </div>
-        <small className="access-footer">
-          {useSupabase ? "บัญชีออนไลน์ / บัญชี Demo" : "ระบบทดสอบ • ข้อมูลจำลอง"}
-        </small>
       </section>
     </main>
   );
@@ -445,7 +440,6 @@ export default function App() {
         demoAccounts={demoUsers}
         initialError={authError}
         onLogin={login}
-        useSupabase={isSupabaseConfigured}
       />
     );
   }
