@@ -685,6 +685,12 @@ function DashboardPage({
 
   return (
     <div className="cmms-dashboard-page">
+      <PlanProgressOverview
+        state={maintenanceState}
+        jobsiteId={jobsiteId}
+        onOpenPlans={() => onNavigate("pm")}
+      />
+
       {managerDemoSite && <ManagerDashboardDemo key={jobsiteId} siteId={jobsiteId} siteName={managerDemoSite} online={managerOnline} uat={managerUat}
         orders={orders} maintenance={maintenanceState} onOpenOrder={onSelectOrder} onPlans={() => onNavigate("pm")}
         onCreate={onCreate} onReports={() => onNavigate("reports")}
@@ -758,12 +764,6 @@ function DashboardPage({
         state={maintenanceState}
         jobsiteId={jobsiteId}
         onOpenReports={() => onNavigate("service-reports")}
-      />
-
-      <PlanProgressOverview
-        state={maintenanceState}
-        jobsiteId={jobsiteId}
-        onOpenPlans={() => onNavigate("pm")}
       />
 
       {canOperate && (
@@ -2207,10 +2207,12 @@ export default function CMMSApp({
           <p>{currentPage.subtitle}</p>
         </div>
 
-        <div className="cmms-demo-note">
-          <span>{onlineMode ? "ระบบออนไลน์" : "ข้อมูลจำลอง"}</span>
-          {onlineMode && (maintenanceRemoteLoading || operationsRemoteLoading ? "กำลังโหลดข้อมูล" : "Supabase")}
-        </div>
+        {onlineMode && (
+          <div className="cmms-demo-note">
+            <span>ระบบออนไลน์</span>
+            {maintenanceRemoteLoading || operationsRemoteLoading ? "กำลังโหลดข้อมูล" : "Supabase"}
+          </div>
+        )}
 
         <div className="cmms-content">
           {activeGroup && <nav className="cmms-section-nav" aria-label={activeGroup.label}>

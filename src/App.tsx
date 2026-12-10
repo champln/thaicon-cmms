@@ -140,7 +140,7 @@ function LoginPage({
           </form>
 
           <div className="access-demo-accounts">
-            <div><span>บัญชี Demo • ข้อมูลจำลอง</span><small>รหัสผ่านทุกบัญชี: demo123</small></div>
+            <div><span>บัญชี Demo</span><small>รหัสผ่านทุกบัญชี: demo123</small></div>
             <div className="access-demo-grid">
               {demoAccounts.map((user) => (
                 <button type="button" key={user.id} onClick={() => useDemoAccount(user)}>
@@ -159,11 +159,13 @@ function LoginPage({
 function JobsiteSelector({
   user,
   sites,
+  demoMode,
   onSelect,
   onLogout,
 }: {
   user: DemoUser;
   sites: Jobsite[];
+  demoMode: boolean;
   onSelect: (site: Jobsite) => void;
   onLogout: () => void;
 }) {
@@ -195,6 +197,7 @@ function JobsiteSelector({
               </div>
               <h2>{site.name}</h2>
               <p>{site.type} • {site.province}</p>
+              {demoMode && <span className="site-option-demo-label">ข้อมูลจำลองทดสอบ</span>}
               <dl>
                 <div><dt>เครื่องจักร</dt><dd>{site.assetCount ?? "—"}</dd></div>
                 <div><dt>ใบงานเปิด</dt><dd>{site.openWorkOrders ?? "—"}</dd></div>
@@ -473,6 +476,7 @@ export default function App() {
       <JobsiteSelector
         user={user}
         sites={allowedSites}
+        demoMode={sessionMode === "demo"}
         onSelect={(site) => setJobsiteId(site.id)}
         onLogout={() => void logout()}
       />

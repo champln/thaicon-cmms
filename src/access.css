@@ -163,6 +163,13 @@
 .site-option-top small { color: #8290a1; font-size: var(--ui-text-small); font-weight: 700; letter-spacing: 0.7px; }
 .site-option h2 { margin: 20px 0 3px; overflow: hidden; color: #0b2850; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
 .site-option > p { margin: 0; color: #79889a; font-size: var(--ui-text-small); }
+.site-option-demo-label {
+  display: inline-block;
+  margin-top: 8px;
+  color: #b42318;
+  font-size: var(--ui-text-small);
+  font-weight: 800;
+}
 .site-option dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 22px 0 18px; padding: 15px 0; border-top: 1px solid #edf1f5; border-bottom: 1px solid #edf1f5; }
 .site-option dl div { padding: 0 12px; border-right: 1px solid #edf1f5; }
 .site-option dl div:first-child { padding-left: 0; }

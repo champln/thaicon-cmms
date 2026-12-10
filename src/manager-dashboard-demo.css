@@ -7,7 +7,7 @@
   font-size: 1rem;
 }
 
-.manager-demo-header, .manager-demo-backlog { grid-column: 1 / -1; }
+.manager-demo-header, .manager-demo-performance { grid-column: 1 / -1; }
 .manager-demo-header, .manager-demo-heading {
   display: flex;
   flex-wrap: wrap;
@@ -56,7 +56,7 @@
 .manager-demo-status { background: #dfedf8; color: #21486a; }
 .manager-demo-chart { display: grid; gap: .45rem; margin: .75rem 0; }
 .manager-demo-chart > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .5rem; align-items: center; }
-.manager-demo-chart dd { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem; gap: .5rem; align-items: center; margin: 0; text-align: end; }
+.manager-demo-chart dd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(2.5rem, max-content); gap: .5rem; align-items: center; margin: 0; text-align: end; }
 .manager-demo-track { height: .65rem; background: #e6edf4; border-radius: 1rem; }
 .manager-demo-track span { display: block; height: 100%; border-radius: inherit; }
 .manager-demo-track .target { background: #657d94; }
@@ -65,7 +65,6 @@
 .manager-demo-totals, .manager-demo-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .manager-demo-totals { margin-bottom: .75rem; }
 .manager-demo-totals strong { white-space: nowrap; }
-.manager-demo-backlog ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .manager-demo-backlog li > span { display: inline-block; margin-top: .3rem; }
 .manager-demo button {
   min-height: 44px;
@@ -101,7 +100,6 @@
   .manager-demo { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .manager-demo-backlog ul { grid-template-columns: minmax(0, 1fr); }
   .manager-demo-task { grid-template-columns: auto minmax(0, 1fr); }
   .manager-demo-task > span { grid-column: 2; }
   .manager-demo-chart > div { grid-template-columns: 8rem minmax(0, 1fr); }

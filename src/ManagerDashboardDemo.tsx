@@ -119,32 +119,10 @@ export default function ManagerDashboardDemo({
         <h2>{siteName}</h2>
         <p>{dateFormat.format(date)}</p>
       </div>
-      {(!online || uat) && <span>{uat ? "ข้อมูลทดสอบจาก Supabase UAT" : "ข้อมูลที่บันทึกใน Demo"}</span>}
+      {uat && <span>ข้อมูลทดสอบจาก Supabase UAT</span>}
     </header>
 
-    <section className="manager-demo-panel" aria-label="งานวันนี้">
-      <div className="manager-demo-heading">
-        <h3>งานวันนี้ <span>{todayOrders.length + todayPm.length} รายการ</span></h3>
-        <button type="button" onClick={onCreate}>สร้างใบงาน</button>
-      </div>
-      {todayOrders.length + todayPm.length ? <ul>
-        {todayOrders.map(({ order }) => <li className="manager-demo-task" key={order.id}>
-          <time dateTime={order.dueAt!}>{timeFormat.format(new Date(order.dueAt!))}</time>
-          <div><button className="manager-demo-link" type="button" onClick={() => onOpenOrder(order)}>{order.title}</button>
-            <small>{order.assetName} · {order.assignee || "ยังไม่มอบหมาย"}</small></div>
-          <span className={order.status === "รอมอบหมาย" ? "manager-demo-attention" : "manager-demo-status"}>{order.status}</span>
-        </li>)}
-        {todayPm.map(item => <li key={item.id}>
-          <strong>{item.planName}</strong><small>{item.cycleLabel} · รอบ PM ครบกำหนดวันนี้ · เหลือ {item.remaining} ครั้ง</small>
-        </li>)}
-      </ul> : <p>วันนี้ไม่มีใบงานหรือรอบ PM ที่ถึงกำหนด</p>}
-      <div className="manager-demo-actions">
-      <button type="button" onClick={onOrders}>เปิดเมนูใบงาน</button>
-      {todayPm.length > 0 && <button type="button" onClick={onPlans}>เปิดแผน PM</button>}
-      </div>
-    </section>
-
-    <section className="manager-demo-panel" aria-label="แผนเทียบผลงานเดือนนี้">
+    <section className="manager-demo-panel manager-demo-performance" aria-label="แผนเทียบผลงานเดือนนี้">
       <div className="manager-demo-heading"><h3>แผนเทียบผลงานเดือนนี้</h3></div>
       <p className="manager-demo-period">{monthFormat.format(date)} · หน่วยเป็นครั้ง</p>
       {online && remote === undefined && !readFailed ? <p role="status">กำลังโหลดข้อมูลสัญญา…</p>
@@ -173,6 +151,28 @@ export default function ManagerDashboardDemo({
         : "นับตามวันปฏิบัติงานของ Service Report ที่เชื่อมกับสัญญา ยอดช่างทำเสร็จรวมรายงานที่ส่งแล้วและอนุมัติแล้ว"}</small>
       </>}
       <button type="button" onClick={onReports}>เปิดเมนูรายงาน</button>
+    </section>
+
+    <section className="manager-demo-panel" aria-label="งานวันนี้">
+      <div className="manager-demo-heading">
+        <h3>งานวันนี้ <span>{todayOrders.length + todayPm.length} รายการ</span></h3>
+        <button type="button" onClick={onCreate}>สร้างใบงาน</button>
+      </div>
+      {todayOrders.length + todayPm.length ? <ul>
+        {todayOrders.map(({ order }) => <li className="manager-demo-task" key={order.id}>
+          <time dateTime={order.dueAt!}>{timeFormat.format(new Date(order.dueAt!))}</time>
+          <div><button className="manager-demo-link" type="button" onClick={() => onOpenOrder(order)}>{order.title}</button>
+            <small>{order.assetName} · {order.assignee || "ยังไม่มอบหมาย"}</small></div>
+          <span className={order.status === "รอมอบหมาย" ? "manager-demo-attention" : "manager-demo-status"}>{order.status}</span>
+        </li>)}
+        {todayPm.map(item => <li key={item.id}>
+          <strong>{item.planName}</strong><small>{item.cycleLabel} · รอบ PM ครบกำหนดวันนี้ · เหลือ {item.remaining} ครั้ง</small>
+        </li>)}
+      </ul> : <p>วันนี้ไม่มีใบงานหรือรอบ PM ที่ถึงกำหนด</p>}
+      <div className="manager-demo-actions">
+      <button type="button" onClick={onOrders}>เปิดเมนูใบงาน</button>
+      {todayPm.length > 0 && <button type="button" onClick={onPlans}>เปิดแผน PM</button>}
+      </div>
     </section>
 
     <section className="manager-demo-panel manager-demo-backlog" aria-label="งานค้างที่ต้องติดตาม">
