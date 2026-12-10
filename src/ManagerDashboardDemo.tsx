@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { WorkOrder } from "./CMMSApp";
 import { getPmDueReminders, type MaintenanceState } from "./maintenance";
 import { bangkokDate, orderTiming, validCalendarDate } from "./work-order-timing";
@@ -8,6 +8,7 @@ import { buildDemoContractSummary, contractMonthlyTotals } from "./contract-demo
 import { loadOnlineContractReport, mapOnlineContractEvidence } from "./contract-online-report";
 import { readContractProgress, type ProgressLink } from "./contract-report-progress";
 import "./manager-dashboard-demo.css";
+import PmCycleChart from "./PmCycleChart";
 
 const dateFormat = new Intl.DateTimeFormat("th-TH", { dateStyle: "full", timeZone: "Asia/Bangkok" });
 const monthFormat = new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric", timeZone: "Asia/Bangkok" });
@@ -46,8 +47,10 @@ function monthlyProgress(site: string, month: string, contractId: string, report
 }
 
 export default function ManagerDashboardDemo({
+  annual,
   siteId, siteName, orders, maintenance, onCreate, onOpenOrder, onOrders, onRepairs, onReports, onPlans, online = false, uat = false,
 }: {
+  annual: ReactNode;
   online?: boolean;
   uat?: boolean;
   siteId: string;
@@ -62,6 +65,8 @@ export default function ManagerDashboardDemo({
   onPlans: () => void;
 }) {
   const [contractId, setContractId] = useState("");
+  const tasks = useRef<HTMLElement>(null);
+  const backlog = useRef<HTMLElement>(null);
   const [loaded, setLoaded] = useState<{
     month: string;
     data: (NonNullable<Awaited<ReturnType<typeof loadOnlineContractReport>>> & { links: ProgressLink[] | null }) | null;
@@ -120,11 +125,35 @@ export default function ManagerDashboardDemo({
         <p>{dateFormat.format(date)}</p>
       </div>
       {uat && <span>ข้อมูลทดสอบจาก Supabase UAT</span>}
+      <button type="button" onClick={onCreate}><span aria-hidden="true">+ </span>สร้างใบงาน</button>
     </header>
 
-    <section className="manager-demo-panel manager-demo-performance" aria-label="แผนเทียบผลงานเดือนนี้">
-      <div className="manager-demo-heading"><h3>แผนเทียบผลงานเดือนนี้</h3></div>
-      <p className="manager-demo-period">{monthFormat.format(date)} · หน่วยเป็นครั้ง</p>
+    <div className="manager-insights">
+    {annual}
+    <div className="manager-pulse">
+      {[
+        { label: "งานวันนี้", count: todayOrders.length + todayPm.length, ref: tasks },
+        { label: "ใบงานเลยกำหนด", count: overdue.length, ref: backlog },
+        { label: "แจ้งซ่อมรอปิด", count: openRepairs.length, ref: backlog },
+        { label: "ใบงานทั้งหมด", count: orders.length, ref: null },
+      ].map(({label, count, ref}) => <button key={label} type="button" onClick={() => {
+        if (!ref) return onOrders();
+        ref.current?.focus({preventScroll: true});
+        ref.current?.scrollIntoView({block: "start"});
+      }}>
+        <span>{label}</span><strong>{formatNumber.format(count)}</strong>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <path d={ref ? "M10 4v12m-5-5 5 5 5-5" : "M4 10h12m-5-5 5 5-5 5"} />
+        </svg>
+      </button>)}
+    </div>
+    <PmCycleChart key={siteId} state={maintenance} siteId={siteId} today={today} />
+    </div>
+    <section className={`manager-demo-panel manager-demo-performance${monthly?.contract ? "" : " compact"}`} aria-label="แผนเทียบผลงานเดือนนี้">
+      <div className="manager-demo-heading"><h3>แผนเทียบผลงานเดือนนี้</h3>
+        <button type="button" onClick={onReports}>เปิดเมนูรายงาน</button>
+      </div>
+      <p className="manager-demo-period">{monthFormat.format(date)}{monthly?.contract && " · หน่วยเป็นครั้ง"}</p>
       {online && remote === undefined && !readFailed ? <p role="status">กำลังโหลดข้อมูลสัญญา…</p>
         : online && remote === null ? <p>ยังไม่เปิดใช้รายงานสัญญา</p>
         : !monthly ? <p role="alert">อ่านข้อมูลสัญญาไม่สำเร็จ</p> : !monthly.contract
@@ -147,16 +176,13 @@ export default function ManagerDashboardDemo({
           <span>เหลือตามแผน <strong>{Math.max(0, monthly.target - monthly.completed)} ครั้ง</strong></span>}
         {monthly.completed !== null && <span>ทำเสร็จรอตรวจรับ <strong>{monthly.completed - monthly.accepted} ครั้ง</strong></span>}
       </div>
-      <small>{monthly.completed === null ? "ยังเปิดอ่านยอดช่างทำเสร็จไม่ได้"
-        : "นับตามวันปฏิบัติงานของ Service Report ที่เชื่อมกับสัญญา ยอดช่างทำเสร็จรวมรายงานที่ส่งแล้วและอนุมัติแล้ว"}</small>
+      {monthly.completed === null ? <small>ยังเปิดอ่านยอดช่างทำเสร็จไม่ได้</small>
+        : <details><summary>วิธีนับผลงาน</summary><small>นับตามวันปฏิบัติงานของ Service Report ที่เชื่อมกับสัญญา ยอดช่างทำเสร็จรวมรายงานที่ส่งแล้วและอนุมัติแล้ว</small></details>}
       </>}
-      <button type="button" onClick={onReports}>เปิดเมนูรายงาน</button>
     </section>
-
-    <section className="manager-demo-panel" aria-label="งานวันนี้">
+    <section ref={tasks} tabIndex={-1} className="manager-demo-panel" aria-label="งานวันนี้">
       <div className="manager-demo-heading">
         <h3>งานวันนี้ <span>{todayOrders.length + todayPm.length} รายการ</span></h3>
-        <button type="button" onClick={onCreate}>สร้างใบงาน</button>
       </div>
       {todayOrders.length + todayPm.length ? <ul>
         {todayOrders.map(({ order }) => <li className="manager-demo-task" key={order.id}>
@@ -175,7 +201,7 @@ export default function ManagerDashboardDemo({
       </div>
     </section>
 
-    <section className="manager-demo-panel manager-demo-backlog" aria-label="งานค้างที่ต้องติดตาม">
+    <section ref={backlog} tabIndex={-1} className="manager-demo-panel manager-demo-backlog" aria-label="งานค้างที่ต้องติดตาม">
       <div className="manager-demo-heading"><h3>งานค้างที่ต้องติดตาม</h3></div>
       <p>ใบแจ้งซ่อมยังไม่ปิด {openRepairs.length} ใบ · ใบงานเลยกำหนด {overdue.length} ใบ</p>
       {openRepairs.length + overdue.length ? <ul>

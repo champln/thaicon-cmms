@@ -1,0 +1,149 @@
+/* Shared screen palette. Keep print layouts, overlays and status badges independent. */
+@media screen {
+  :is(.access-shell, .site-select-shell, .cmms-shell) {
+    --accent: #1758aa;
+    --mist: #dbeafe;
+    --surface-glass: linear-gradient(125deg, #fffffff5, #ffffffc9);
+    --glass-shadow: inset 0 1px 0 #fff, 0 5px 22px #25486c0d;
+    --ink-soft: #435a73;
+    --cmms-slate-500: #4e6279;
+    background:
+      radial-gradient(ellipse at 92% 0%, var(--mist), transparent 55%),
+      radial-gradient(ellipse at 12% 84%, #cef0eb, transparent 54%),
+      linear-gradient(125deg,#f1f6ff,#e8eff7 58%,#faf1e8);
+    background-attachment: fixed;
+  }
+  .cmms-shell:is([data-page="dashboard"],[data-page="pm"],[data-page="service-reports"]) {
+    --accent: #066b69;
+    --mist: #c5ede8;
+  }
+  .cmms-shell:is([data-page="reports"],[data-page="admin"],[data-page="sites"]) {
+    --accent: #6041a6;
+    --mist: #e3dcfa;
+  }
+  .cmms-shell:is([data-page="alerts"],[data-page="repair-requests"]) {
+    --accent: #a14314;
+    --mist: #ffe2c9;
+  }
+  .cmms-shell:is([data-page="iot"],[data-page="guide"]) {
+    --accent: #056581;
+    --mist: #ccecf9;
+  }
+  .access-visual {
+    background: radial-gradient(ellipse at 95% 8%, #463e9688, transparent 52%),
+      radial-gradient(ellipse at 10% 95%, #078a8377, transparent 65%),
+      linear-gradient(140deg,#102342,#123764 65%,#005a70);
+  }
+  .access-shell .access-submit { background: linear-gradient(110deg,#134b9e,#00686b); }
+  .access-shell .access-submit:hover { filter: brightness(.92); }
+  .access-form-wrap > p, .site-option > p { color: var(--ink-soft); }
+  .site-option .site-option-top span { background: #e0f2ef; color: #09625d; }
+  .site-option dl div:nth-child(2) dd { color: #2059a7; }
+  .site-option dl div:nth-child(3) dd { color: #6840a2; }
+  .cmms-sidebar { background: linear-gradient(165deg,#0d213d,#113551 64%,#133944); }
+  .cmms-sidebar nav button { color: #d1dfef; border-radius: .85rem; }
+  .cmms-sidebar nav button[data-section="dashboard"] { --nav-color: #6ae2d0; }
+  .cmms-sidebar nav button[data-section="assets"] { --nav-color: #87c1ff; }
+  .cmms-sidebar nav button[data-section="sites"] { --nav-color: #c9b8ff; }
+  .cmms-sidebar nav button[data-section="iot"] { --nav-color: #6ad9f9; }
+  .cmms-sidebar nav button[data-section="guide"] { --nav-color: #ffcf89; }
+  .cmms-sidebar nav button[data-section] svg { color: var(--nav-color); }
+  .cmms-sidebar nav button.active { background: #ffffff1f; }
+  .cmms-sidebar nav button.active::before { background: var(--nav-color); }
+  .cmms-topbar, .cmms-mobile-page-title {
+    background: #ffffffd9;
+    border-color: #ffffffed;
+    backdrop-filter: blur(16px);
+  }
+  .cmms-main .cmms-section-nav button {
+    border-radius: 2rem;
+    background: #ffffffd4;
+    border-color: #d4dfeb;
+    color: #30465e;
+    min-height: 44px;
+  }
+  .cmms-main .cmms-section-nav button:hover { border-color: var(--accent); }
+  .cmms-main .cmms-section-nav button[aria-current="page"] {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 3px 8px #1636531c;
+    border-color: transparent;
+  }
+  .cmms-shell :is(.manager-demo-panel, .maint-overview-panel, .cmms-calendar-disclosure,
+    .cmms-panel, .cmms-kpi, .cmms-asset-card, .maint-reminder-panel, .maint-page-toolbar,
+    .maint-panel, .maint-plan-summary, .maint-report-filters, .maint-report-kpis > div,
+    .admin-toolbar, .admin-panel, .admin-tabs, .iot-panel, .iot-kpi, .walk-panel, .clean-room-demo),
+  .site-select-shell .site-option, .access-demo-grid button {
+    background: var(--surface-glass);
+    border: 1px solid #ffffffed;
+    border-radius: 1rem;
+    box-shadow: var(--glass-shadow);
+  }
+  .cmms-shell :is(.cmms-asset-card,.maint-plan-selector button):hover,
+  .site-select-shell .site-option:hover, .access-demo-grid button:hover {
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px #214b6b1c;
+  }
+  .cmms-shell :is(.maint-page-toolbar,.maint-panel-heading,.cmms-panel-heading,.iot-panel-heading) > div > span {
+    color: var(--accent);
+  }
+  .cmms-shell :is(.cmms-primary-button,.maint-button.primary) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .cmms-shell :is(.cmms-primary-button,.maint-button.primary):enabled:hover { filter: brightness(.9); }
+  .cmms-shell :is(.admin-tabs,.maint-filter-tabs,.cmms-tabs) button.active {
+    color: var(--accent);
+    background: var(--mist);
+    border-color: var(--accent);
+  }
+  .cmms-shell .maint-plan-selector button.active { border-color: var(--accent); background: var(--mist); }
+  .cmms-shell :is(.cmms-table,.maint-table,.admin-table,.contract-targets) th {
+    background: #edf3fa;
+    color: #344d67;
+  }
+  .cmms-shell :is(.cmms-table,.maint-table,.admin-table) tbody tr:hover { background: #eef8ff; }
+  .cmms-shell .manager-pulse button { border-radius: 1rem; border: 1px solid #ffffffc9; box-shadow: var(--glass-shadow); }
+  .cmms-shell .manager-pulse button:first-child { box-shadow: 0 6px 16px #006d6826; }
+  .cmms-shell .manager-pulse button:nth-child(2), .cmms-shell .iot-kpi.red {
+    background: linear-gradient(135deg,#fff7f6,#ffdedb); color: #912d36;
+  }
+  .cmms-shell .manager-pulse button:nth-child(3), .cmms-shell .iot-kpi.amber {
+    background: linear-gradient(135deg,#fffaf0,#ffebc4); color: #814500;
+  }
+  .cmms-shell .manager-pulse button:nth-child(4), .cmms-shell .iot-kpi.blue {
+    background: linear-gradient(135deg,#f4f9ff,#d9eaff); color: #174b94;
+  }
+  .cmms-shell .iot-kpi.green { background: linear-gradient(135deg,#f1fff9,#d1f4e8); }
+  .cmms-shell .maint-report-kpis > div { border-top: 4px solid var(--accent); }
+  .cmms-shell .maint-report-kpis > div:nth-child(2) { border-top-color: #0c8b79; }
+  .cmms-shell .maint-report-kpis > div:nth-child(3) { border-top-color: #2875bd; }
+  .cmms-shell .maint-report-kpis > div:nth-child(4) { border-top-color: #d28b21; }
+  .cmms-shell .user-guide { --walk-accent: var(--accent); --walk-tint: #e2f4f9; }
+  .cmms-shell :is(.maint-report-kpis, .maint-plan-summary, .cmms-site-metrics) > div > :is(span:not([class]),small),
+  .cmms-shell :is(.maint-table,.admin-table) td > small, .cmms-shell .iot-kpi small { color: var(--ink-soft); }
+  :is(.access-shell,.site-select-shell,.cmms-main) :is(button,summary,a,select,input,textarea):focus-visible {
+    outline: 3px solid #1459aa;
+    outline-offset: 2px;
+  }
+  .cmms-sidebar button:focus-visible { outline: 3px solid #90eff1; outline-offset: 2px; }
+  .cmms-shell[data-page="service-reports"] .maint-table td:first-child > strong { white-space: nowrap; }
+  @media (max-width: 900px) {
+    .cmms-shell .maint-filter-row { padding: .5rem; }
+    .cmms-shell .maint-filter-tabs { min-width: 0; gap: .25rem; }
+    .cmms-shell .maint-filter-tabs button {
+      flex: 1 1 8rem;
+      padding: .45rem .25rem;
+      border-radius: .65rem;
+      min-height: 44px;
+      color: #394d65;
+    }
+    .cmms-shell .maint-filter-tabs button.active { color: var(--accent); }
+  }
+  @media (max-width: 680px) {
+    .cmms-main .cmms-section-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .cmms-main .cmms-section-nav button { white-space: normal; padding-inline: .5rem; }
+    .cmms-main .cmms-section-nav button:only-child { grid-column: 1/-1; }
+  }
+}

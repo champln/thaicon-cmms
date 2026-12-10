@@ -115,25 +115,30 @@ export function PlanProgressOverview({
   const remaining = Math.max(target - actual, 0);
   const progress = target ? Math.round((actual / target) * 1000) / 10 : 0;
   const pending = summaries.reduce((total, item) => total + item.pendingReports, 0);
+  const years = [...new Set(summaries.map(item => item.plan.year + 543))].sort();
 
   return (
-    <section className="maint-overview-panel">
+    <section className="maint-overview-panel" aria-label="ความคืบหน้าแผน PM">
       <div className="maint-overview-heading">
-        <div><span>PLAN VS ACTUAL</span><h3>ความคืบหน้าแผนงานปี 2569</h3></div>
+        <h3>แผน PM {years.length === 1 ? `ปี ${years[0]}` : years.length ? "รวมทุกปี" : "ประจำปี"}</h3>
         <button type="button" onClick={onOpenPlans}>ดูรายละเอียดแผน</button>
       </div>
       {summaries.length ? (
         <div className="maint-overview-body">
-          <div className="maint-overview-score">
-            <strong>{progress}%</strong>
-            <span>ความคืบหน้ารวม</span>
-            <i><span style={{ width: `${Math.min(progress, 100)}%` }} /></i>
+          <div className="pm-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="53" fill="none" stroke="#e6eef6" strokeWidth="11" />
+              <circle cx="60" cy="60" r="53" fill="none" stroke="#077bb4" strokeWidth="11" pathLength="100"
+                strokeDasharray={`${Math.min(progress, 100)} 100`} transform="rotate(-90 60 60)" />
+            </svg>
+            <strong>{target ? `${progress}%` : "—"}</strong>
+            <span>ทำได้ตามแผน</span>
           </div>
           <div className="maint-overview-metrics">
-            <div><span>เป้าหมาย</span><strong>{target.toLocaleString("th-TH")}</strong><small>ครั้ง / ปี</small></div>
-            <div><span>ทำแล้ว</span><strong>{actual.toLocaleString("th-TH")}</strong><small>จากรายงานที่อนุมัติ</small></div>
+            <div><span>เป้าหมาย</span><strong>{target.toLocaleString("th-TH")}</strong><small>ครั้ง</small></div>
+            <div><span>ผลงานที่อนุมัติ</span><strong>{actual.toLocaleString("th-TH")}</strong><small>ครั้ง</small></div>
             <div><span>คงเหลือ</span><strong>{remaining.toLocaleString("th-TH")}</strong><small>ครั้ง</small></div>
-            <div><span>รออนุมัติ</span><strong>{pending}</strong><small>Service Report</small></div>
+            <div><span>รออนุมัติ</span><strong>{pending}</strong><small>รายงาน</small></div>
           </div>
         </div>
       ) : <EmptyState title="ยังไม่มีแผนงาน" detail="ผู้ดูแลระบบสามารถสร้างแผนงานประจำปีได้จากหน้าแผน PM" />}

@@ -7,7 +7,7 @@
   font-size: 1rem;
 }
 
-.manager-demo-header, .manager-demo-performance { grid-column: 1 / -1; }
+.manager-demo-header, .manager-insights { grid-column: 1 / -1; }
 .manager-demo-header, .manager-demo-heading {
   display: flex;
   flex-wrap: wrap;
@@ -15,7 +15,7 @@
   justify-content: space-between;
   gap: .5rem 1rem;
 }
-.manager-demo-header h2 { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2.25rem); }
+.manager-demo-header h2 { margin: 0; font-size: clamp(1.35rem, 2vw, 1.75rem); overflow-wrap: anywhere; }
 .manager-demo-header p, .manager-demo-period { margin: .25rem 0; color: #435b71; }
 .manager-demo-header > span {
   border-radius: .5rem;
@@ -57,7 +57,7 @@
 .manager-demo-chart { display: grid; gap: .45rem; margin: .75rem 0; }
 .manager-demo-chart > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .5rem; align-items: center; }
 .manager-demo-chart dd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(2.5rem, max-content); gap: .5rem; align-items: center; margin: 0; text-align: end; }
-.manager-demo-track { height: .65rem; background: #e6edf4; border-radius: 1rem; }
+.manager-demo-track { height: 1rem; background: #edf2f7; border-radius: .25rem; }
 .manager-demo-track span { display: block; height: 100%; border-radius: inherit; }
 .manager-demo-track .target { background: #657d94; }
 .manager-demo-track .completed { background: #136caa; }
@@ -66,7 +66,7 @@
 .manager-demo-totals { margin-bottom: .75rem; }
 .manager-demo-totals strong { white-space: nowrap; }
 .manager-demo-backlog li > span { display: inline-block; margin-top: .3rem; }
-.manager-demo button {
+.cmms-shell .manager-demo button {
   min-height: 44px;
   border: 1px solid #b5cadc;
   border-radius: .5rem;
@@ -77,7 +77,7 @@
   font-weight: 650;
   cursor: pointer;
 }
-.manager-demo button:hover { background: #edf5fc; }
+.cmms-shell .manager-demo button:hover { background: #edf5fc; }
 .manager-demo button:focus-visible { outline: 3px solid #136caa; outline-offset: 2px; }
 .manager-demo button.manager-demo-link {
   padding-inline: .15rem;
@@ -95,12 +95,122 @@
   font: inherit;
   color: inherit;
 }
-.manager-demo-totals + small { margin-bottom: .75rem; }
+.cmms-shell .manager-demo-header button { background: #075fa6; color: white; border: 0; padding-inline: 1rem; }
+.cmms-shell .manager-demo-header button:hover { background: #064a80; }
+.manager-demo-panel { scroll-margin-top: 8rem; overflow-wrap: anywhere; }
+.manager-demo { container-type: inline-size; }
+.manager-insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: .875rem;
+  min-width: 0;
+}
+.manager-insights .maint-overview-panel { margin: 0; }
+.manager-insights .maint-overview-heading { padding: .6rem 1rem; gap: .25rem; }
+.manager-insights .maint-overview-heading h3 { font-size: 1.1rem; }
+.manager-insights .maint-overview-body { padding: .75rem 1rem; gap: .75rem; grid-template-columns: 1fr; }
+.manager-insights .pm-ring { width: 8rem; justify-self: center; }
+.manager-insights .pm-ring strong { font-size: 1.55rem; }
+.manager-insights .pm-ring span { font-size: .84rem; }
+.manager-insights .maint-overview-metrics { gap: .5rem; grid-template-columns: 1fr 1fr; }
+.manager-insights .maint-overview-metrics strong { font-size: 1.25rem; }
+.manager-insights .maint-overview-metrics span { font-size: .94rem; }
+.manager-pulse { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.cmms-shell .manager-pulse button {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  text-align: left;
+  padding: 1rem;
+  color: #233b50;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.manager-pulse button span { grid-column: 1/-1; line-height: 1.4; }
+.manager-pulse strong { font-size: 2rem; line-height: 1.2; overflow-wrap: anywhere; }
+.manager-pulse svg { border: 1px solid currentColor; border-radius: 50%; }
+.cmms-shell .manager-pulse button:first-child { background: linear-gradient(135deg,#097f79,#075d60); color: white; }
+.cmms-shell .manager-pulse button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #29527020; }
+.manager-demo-performance { grid-column: 1/-1; }
+.manager-demo-performance summary { color: #145989; cursor: pointer; padding-block: .65rem; }
+.manager-demo-contract select { border: 1px solid #b5cadc; border-radius: .5rem; padding: .375rem; }
+.manager-demo-chart strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.manager-demo-performance .manager-demo-heading button, .manager-demo .maint-overview-heading button {
+  border: none; padding-inline: 0; color: #075883;
+}
+.manager-demo-performance.compact { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding-block: .75rem; }
+.manager-demo-performance.compact .manager-demo-heading { display: contents; }
+.manager-demo-performance.compact button { order: 1; margin-left: auto; }
+.manager-demo-performance.compact p { margin: 0; }
+.pm-trend {
+  --pm-approved: linear-gradient(180deg, #1285cb, #3054c2);
+  --pm-remaining: #cfddf7;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.pm-trend header, .pm-key { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.pm-trend header { justify-content: space-between; }
+.pm-trend h3 { margin: 0; font-size: 1.2rem; }
+.pm-trend select { min-height: 44px; font: inherit; }
+.pm-key { font-size: .94rem; }
+.pm-key span::before { content: ""; display: inline-block; width: .72rem; height: .72rem; margin-right: .4rem; border-radius: .2rem; background: var(--pm-approved); }
+.pm-key span + span::before, .pm-column i { background: var(--pm-remaining); box-shadow: inset 0 0 0 1px #809ac8; }
+.pm-bars {
+  display: grid;
+  flex: 1;
+  min-height: 11rem;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  background: repeating-linear-gradient(to top,#345b791c 0 1px,transparent 1px 25%) top / 100% calc(100% - 2rem) no-repeat;
+}
+.cmms-shell .pm-bars button {
+  display: grid;
+  grid-template-rows: 1fr 2rem;
+  align-items: end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #405569;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.cmms-shell .pm-bars button[aria-pressed=true] { background: #3159c414; color: #203f9c; box-shadow: inset 0 -3px #3054c2; }
+.pm-column { display: flex; flex-direction: column; justify-content: end; width: 62%; height: 100%; margin: auto; }
+.pm-column i, .pm-column b { border-radius: 4px; }
+.pm-column b { background: var(--pm-approved); }
+.pm-trend output { font-weight: 650; color: #174451; }
+@media (prefers-reduced-motion: no-preference) {
+  .pm-column { transform-origin: bottom; animation: pm-rise .42s ease-out; }
+}
+@keyframes pm-rise { from { transform: scaleY(0); } }
+@container (max-width: 1050px) {
+  .manager-insights { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pm-trend { grid-column: 1/-1; }
+}
+@container (max-width: 620px) {
+  .manager-insights { grid-template-columns: minmax(0,1fr); }
+  .manager-pulse { grid-row: 1; }
+  .pm-bars { grid-template-columns: repeat(6,minmax(0,1fr)); min-height: 17rem; gap: .6rem 0; background: none; }
+  .pm-bars button { min-height: 8rem; }
+  .manager-demo-performance.compact button { margin: 0; }
+}
 @media (max-width: 1100px) {
   .manager-demo { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
+  .manager-demo-header > div { display: contents; }
+  .manager-demo-header p { order: 1; width: 100%; }
   .manager-demo-task { grid-template-columns: auto minmax(0, 1fr); }
   .manager-demo-task > span { grid-column: 2; }
   .manager-demo-chart > div { grid-template-columns: 8rem minmax(0, 1fr); }
+}
+.cmms-shell .manager-demo-header button { background: #142e42; border-radius: 2rem; padding-inline: 1.3rem; }
+.manager-demo li { background: #ffffffac; }
+.manager-demo-track .completed { background: #203348; }
+.manager-demo-track .accepted { background: #078377; }
+.manager-demo .pm-ring circle:last-child { stroke: #078b81; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cmms-shell .manager-pulse button:hover { transform: none; transition: none; }
 }

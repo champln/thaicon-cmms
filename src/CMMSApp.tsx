@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "./use-dialog-focus";
 import WorkCalendar from "./WorkCalendar";
 import ManagerDashboardDemo from "./ManagerDashboardDemo";
+import AssetHealthChart from "./AssetHealthChart";
 const LocalCleanRoomDemo = import.meta.env.DEV ? lazy(() => import("./CleanRoomDemo")) : null;
 import { supabase } from "./supabase";
 import { watchWorkOrderUpdates, type OrderUpdateConnection } from "./work-order-updates";
@@ -684,17 +685,13 @@ function DashboardPage({
 
   return (
     <div className="cmms-dashboard-page">
-      <PlanProgressOverview
-        state={maintenanceState}
-        jobsiteId={jobsiteId}
-        onOpenPlans={() => onNavigate("pm")}
-      />
-
       {managerDemoSite && <ManagerDashboardDemo key={jobsiteId} siteId={jobsiteId} siteName={managerDemoSite} online={managerOnline} uat={managerUat}
+        annual={<PlanProgressOverview state={maintenanceState} jobsiteId={jobsiteId} onOpenPlans={() => onNavigate("pm")} />}
         orders={orders} maintenance={maintenanceState} onOpenOrder={onSelectOrder} onPlans={() => onNavigate("pm")}
         onCreate={onCreate} onReports={() => onNavigate("reports")}
         onOrders={() => onNavigate("work-orders")} onRepairs={() => onNavigate("repair-requests")} />}
       {!managerDemoSite && <>
+      <PlanProgressOverview state={maintenanceState} jobsiteId={jobsiteId} onOpenPlans={() => onNavigate("pm")} />
       <section className="cmms-action-banner">
         <div>
           <span className="cmms-live-label">
@@ -849,20 +846,7 @@ function DashboardPage({
               </button>
             )}
           </div>
-          <div className="cmms-health-content">
-            <div className="cmms-health-ring">
-              <div>
-                <strong>98.7%</strong>
-                <span>Connected</span>
-              </div>
-            </div>
-            <div className="cmms-health-legend">
-              <p><i className="healthy" /><span>ปกติ</span><strong>{siteAssets.filter((asset) => asset.health === "ปกติ").length}</strong></p>
-              <p><i className="watch" /><span>เฝ้าระวัง</span><strong>{siteAssets.filter((asset) => asset.health === "เฝ้าระวัง").length}</strong></p>
-              <p><i className="critical" /><span>วิกฤต</span><strong>{siteAssets.filter((asset) => asset.health === "วิกฤต").length}</strong></p>
-              <small>ข้อมูลของไซต์ที่เลือก</small>
-            </div>
-          </div>
+          <AssetHealthChart assets={siteAssets} />
         </article>
       </section>
     </div>
@@ -2103,7 +2087,7 @@ export default function CMMSApp({
   </section></main>;
 
   return (
-    <main className="cmms-shell">
+    <main className="cmms-shell" data-page={activePage}>
       <aside className={`cmms-sidebar ${sidebarOpen ? "open" : ""}`}>
         <a className="cmms-brand" href="#/cmms" aria-label="ThaiCon CMMS">
           <img src={`${import.meta.env.BASE_URL}brand/thaicon-logo.jpg`} alt="" />
@@ -2114,6 +2098,7 @@ export default function CMMSApp({
           {visibleNavItems.map((item) => (
             <button
               className={item.active ? "active" : ""}
+              data-section={item.id}
               aria-current={item.active ? "page" : undefined}
               key={item.id}
               type="button"

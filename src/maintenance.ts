@@ -211,7 +211,7 @@ export function getJobsiteSummaries(state: MaintenanceState, jobsiteId: string) 
     .map((plan) => summarizePlan(plan, state.serviceReports));
 }
 
-function cycleDueDate(plan: MaintenancePlan, cycle: PlanCycle) {
+export function cycleDueDate(plan: MaintenancePlan, cycle: PlanCycle) {
   const absoluteEndMonth = plan.startMonth - 1 + ((cycle.sequence - 1) * plan.cycleMonths) + plan.cycleMonths;
   const year = plan.year + Math.floor((absoluteEndMonth - 1) / 12);
   const month = ((absoluteEndMonth - 1) % 12) + 1;

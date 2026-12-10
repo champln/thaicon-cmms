@@ -6,6 +6,7 @@ import "./global.css";
 import "./cmms.css";
 import "./iot-monitor.css";
 import "./readability.css";
+import "./theme.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
