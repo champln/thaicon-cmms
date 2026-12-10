@@ -307,7 +307,6 @@ const navItems: { id: Page; label: string; icon: IconName }[] = [
   { id: "repair-requests", label: "ใบแจ้งซ่อม", icon: "warning" },
   { id: "assets", label: "เครื่องจักร", icon: "asset" },
   { id: "sites", label: "จัดการไซต์", icon: "building" },
-  { id: "alerts", label: "Alarm", icon: "bell" },
   { id: "reports", label: "รายงาน", icon: "chart" },
   { id: "iot", label: "IoT Monitor", icon: "iot" },
   { id: "admin", label: "จัดการระบบ", icon: "user" },
@@ -315,7 +314,7 @@ const navItems: { id: Page; label: string; icon: IconName }[] = [
 ];
 
 const pagesByRole: Record<UserRole, Page[]> = {
-  admin: navItems.map((item) => item.id),
+  admin: [...navItems.map((item) => item.id), "alerts"],
   engineer: ["work-orders", "service-reports", "repair-requests", "guide"],
   user: ["dashboard", "work-orders", "pm", "service-reports", "repair-requests", "assets", "reports", "guide"],
 };
@@ -685,6 +684,12 @@ function DashboardPage({
 
   return (
     <div className="cmms-dashboard-page">
+      <PlanProgressOverview
+        state={maintenanceState}
+        jobsiteId={jobsiteId}
+        onOpenPlans={() => onNavigate("pm")}
+      />
+
       {managerDemoSite && <ManagerDashboardDemo key={jobsiteId} siteId={jobsiteId} siteName={managerDemoSite} online={managerOnline} uat={managerUat}
         orders={orders} maintenance={maintenanceState} onOpenOrder={onSelectOrder} onPlans={() => onNavigate("pm")}
         onCreate={onCreate} onReports={() => onNavigate("reports")}
@@ -758,12 +763,6 @@ function DashboardPage({
         state={maintenanceState}
         jobsiteId={jobsiteId}
         onOpenReports={() => onNavigate("service-reports")}
-      />
-
-      <PlanProgressOverview
-        state={maintenanceState}
-        jobsiteId={jobsiteId}
-        onOpenPlans={() => onNavigate("pm")}
       />
 
       {canOperate && (
@@ -2084,6 +2083,7 @@ export default function CMMSApp({
   const canOperate = currentUser.role !== "user";
   const scopedWorkOrders = operationsForSite(workOrders,activeJobsite.id,masterData.jobsites);
   const scopedAlerts = operationsForSite(alerts,activeJobsite.id,masterData.jobsites);
+  const unacknowledgedAlarms = scopedAlerts.filter((alarm) => !alarm.acknowledged).length;
   const unidentifiedOperations = [...workOrders,...alerts].filter(r => operationSiteId(r,masterData.jobsites) === null).length;
   const scopedAssets: Asset[] = masterData.assets
     .filter((asset) => asset.active && asset.jobsiteId === activeJobsite.id)
@@ -2121,9 +2121,6 @@ export default function CMMSApp({
             >
               <Icon name={item.icon} size={19} />
               <span>{item.label}</span>
-              {item.id === "alerts" && scopedAlerts.filter((alert) => !alert.acknowledged).length > 0 && (
-                <em>{scopedAlerts.filter((alert) => !alert.acknowledged).length}</em>
-              )}
             </button>
           ))}
         </nav>
@@ -2161,6 +2158,22 @@ export default function CMMSApp({
             </label>
             {canOperate && (
               <WorkNotifications key={reportScope} actorId={currentUser.id} role={currentUser.role} siteId={activeJobsite.id} online={onlineMode} verified={!onlineMode || !(operationsRemoteLoading || operationsReadError || liveAccessDenied || alarmLive.blocked || !remoteOperationsBaseline.current)} orders={scopedWorkOrders} onSelect={openOrder} />
+            )}
+            {allowedPages.includes("alerts") && (
+              <button
+                type="button"
+                className="cmms-topbar-alarm"
+                aria-label={unacknowledgedAlarms ? `Alarm ยังไม่รับทราบ ${unacknowledgedAlarms} รายการ` : "Alarm"}
+                aria-current={activePage === "alerts" ? "page" : undefined}
+                title="Alarm"
+                onClick={() => navigate("alerts")}
+              >
+                <Icon name="warning" size={19} />
+                <span className="cmms-topbar-alarm-label">Alarm</span>
+                {unacknowledgedAlarms > 0 && <span className="cmms-topbar-alarm-count" aria-hidden="true">
+                  {unacknowledgedAlarms > 99 ? "99+" : unacknowledgedAlarms}
+                </span>}
+              </button>
             )}
             <div className="cmms-user-menu-wrap" ref={profileMenuRef}>
               <button
@@ -2207,10 +2220,12 @@ export default function CMMSApp({
           <p>{currentPage.subtitle}</p>
         </div>
 
-        <div className="cmms-demo-note">
-          <span>{onlineMode ? "ระบบออนไลน์" : "ข้อมูลจำลอง"}</span>
-          {onlineMode && (maintenanceRemoteLoading || operationsRemoteLoading ? "กำลังโหลดข้อมูล" : "Supabase")}
-        </div>
+        {onlineMode && (
+          <div className="cmms-demo-note">
+            <span>ระบบออนไลน์</span>
+            {maintenanceRemoteLoading || operationsRemoteLoading ? "กำลังโหลดข้อมูล" : "Supabase"}
+          </div>
+        )}
 
         <div className="cmms-content">
           {activeGroup && <nav className="cmms-section-nav" aria-label={activeGroup.label}>
